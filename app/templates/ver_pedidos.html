@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Ver Pedidos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eee;
+            padding: 25px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .page-header {
+            border: 3px solid black;
+            background: #fff;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title i {
+            font-size: 24px;
+            color: #2c3e50;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #222;
+        }
+
+        .btn-voltar {
+            padding: 10px 16px;
+            background: #fff;
+            border: 2px solid black;
+            color: #222;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.15s;
+        }
+
+        .btn-voltar:hover {
+            background: #f0f0f0;
+        }
+
+        /* ===== FILTROS ===== */
+        .filtros-card {
+            border: 3px solid black;
+            background: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .filtros-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .filtro-grupo {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .filtro-grupo label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #555;
+            text-transform: uppercase;
+        }
+
+        .filtro-grupo input,
+        .filtro-grupo select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .filtro-grupo input:focus,
+        .filtro-grupo select:focus {
+            border-color: #2c3e50;
+        }
+
+        .btn-filtrar {
+            padding: 12px 24px;
+            background: #2c3e50;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.15s;
+        }
+
+        .btn-filtrar:hover {
+            background: #1a252f;
+        }
+
+        /* ===== TABELA DE PEDIDOS ===== */
+        .pedidos-card {
+            border: 3px solid black;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        th {
+            background: #fafafa;
+            font-weight: 700;
+            color: #555;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        tr.pedido-row {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        tr.pedido-row:hover {
+            background: #f9f9f9;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-confirmado {
+            background: #f39c12;
+            color: #fff;
+        }
+
+        .status-finalizado {
+            background: #2ecc71;
+            color: #fff;
+        }
+
+        .status-cancelado {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        /* Detalhes expansíveis */
+        tr.pedido-detalhes-row {
+            display: none;
+            background: #fafafa;
+        }
+
+        tr.pedido-detalhes-row.ativo {
+            display: table-row;
+        }
+
+        .pedido-detalhes {
+            padding: 20px 16px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .detalhes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .detalhes-secao h4 {
+            font-size: 13px;
+            font-weight: 700;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        .detalhe-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #eee;
+            font-size: 13px;
+        }
+
+        .obs-box {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .motivo-cancelamento {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c0392b;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .vazio {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .vazio i {
+            font-size: 40px;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="page-header">
+            <div class="header-title">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <h1>Histórico de Pedidos</h1>
+            </div>
+            <a href="{{ url_for('admin.homeAdmin') }}" class="btn-voltar">
+                <i class="fa-solid fa-arrow-left"></i> Voltar
+            </a>
+        </div>
+
+        <div class="filtros-card">
+            <form class="filtros-form" method="GET" action="{{ url_for('admin.verPedidos') }}">
+                <div class="filtro-grupo">
+                    <label>Data Início</label>
+                    <input type="text" name="data_inicio" placeholder="DD/MM/YYYY" value="{{ filtros.data_inicio }}">
+                </div>
+                <div class="filtro-grupo">
+                    <label>Data Fim</label>
+                    <input type="text" name="data_fim" placeholder="DD/MM/YYYY" value="{{ filtros.data_fim }}">
+                </div>
+                <div class="filtro-grupo">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="todos" {% if filtros.status == 'todos' %}selected{% endif %}>Todos</option>
+                        <option value="confirmado" {% if filtros.status == 'confirmado' %}selected{% endif %}>Confirmados</option>
+                        <option value="finalizado" {% if filtros.status == 'finalizado' %}selected{% endif %}>Finalizados</option>
+                        <option value="cancelado" {% if filtros.status == 'cancelado' %}selected{% endif %}>Cancelados</option>
+                    </select>
+                </div>
+                <div class="filtro-grupo">
+                    <label>Operador</label>
+                    <select name="operador">
+                        <option value="todos">Todos</option>
+                        {% for op in operadores %}
+                            <option value="{{ op }}" {% if filtros.operador == op %}selected{% endif %}>{{ op }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn-filtrar">
+                    <i class="fa-solid fa-filter"></i> Filtrar
+                </button>
+            </form>
+        </div>
+
+        <div class="pedidos-card">
+            {% if pedidos and pedidos|length > 0 %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Data</th>
+                            <th>Hora</th>
+                            <th>Operador</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in pedidos %}
+                        <tr class="pedido-row" onclick="toggleDetalhes({{ p.id }})">
+                            <td><strong>#{{ p.id }}</strong></td>
+                            <td>{{ p.data }}</td>
+                            <td>{{ p.hora }}</td>
+                            <td>{{ p.operador }}</td>
+                            <td>
+                                {% if p.status == 'confirmado' %}
+                                    <span class="status-badge status-confirmado"><i class="fa-solid fa-clock"></i> Confirmado</span>
+                                {% elif p.status == 'finalizado' %}
+                                    <span class="status-badge status-finalizado"><i class="fa-solid fa-check"></i> Finalizado</span>
+                                {% elif p.status == 'cancelado' %}
+                                    <span class="status-badge status-cancelado"><i class="fa-solid fa-x"></i> Cancelado</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right; font-weight: 700; color: #2ecc71;">
+                                R$ {{ '%.2f' | format(p.total) }}
+                            </td>
+                        </tr>
+                        <tr class="pedido-detalhes-row" id="detalhes-{{ p.id }}">
+                            <td colspan="6" style="padding: 0;">
+                                <div class="pedido-detalhes">
+                                    <div class="detalhes-grid">
+                                        <div class="detalhes-secao">
+                                            <h4>Itens do Pedido</h4>
+                                            {% for item in p.itens %}
+                                                <div class="detalhe-item">
+                                                    <span><strong>{{ item.quantidade }}x</strong> {{ item.produto_nome }}</span>
+                                                    <span>R$ {{ '%.2f' | format(item.subtotal) }}</span>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                        <div class="detalhes-secao">
+                                            <h4>Informações Adicionais</h4>
+                                            {% if p.observacao %}
+                                                <div class="obs-box">
+                                                    <strong><i class="fa-solid fa-pen"></i> Observação:</strong><br>
+                                                    {{ p.observacao }}
+                                                </div>
+                                            {% else %}
+                                                <div class="obs-box" style="color: #999;">Nenhuma observação.</div>
+                                            {% endif %}
+
+                                            {% if p.status == 'cancelado' and p.motivo_cancelamento %}
+                                                <div class="motivo-cancelamento">
+                                                    <i class="fa-solid fa-circle-exclamation"></i> Motivo do Cancelamento:<br>
+                                                    {{ p.motivo_cancelamento }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="vazio">
+                    <i class="fa-solid fa-box-open"></i>
+                    <h2>Nenhum pedido encontrado</h2>
+                    <p>Tente ajustar os filtros de busca.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <script>
+        function toggleDetalhes(id) {
+            const row = document.getElementById('detalhes-' + id);
+            if (row.classList.contains('ativo')) {
+                row.classList.remove('ativo');
+            } else {
+                // Opcional: fechar outros
+                document.querySelectorAll('.pedido-detalhes-row.ativo').forEach(el => {
+                    el.classList.remove('ativo');
+                });
+                row.classList.add('ativo');
+            }
+        }
+    </script>
+</body>
+</html>

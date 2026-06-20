@@ -13,7 +13,7 @@ def admin_required(f):
 def operador_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if not current_user.is_authenticated or current_user.cargo != 'operador':
+        if not current_user.is_authenticated or current_user.cargo not in ('operador', 'admin'):
             return redirect(url_for('login'))
         return f(*args, **kwargs)
     return decorated_function

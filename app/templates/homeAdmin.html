@@ -1,17 +1,303 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-<head>
-    <title>Home</title>
+    <title>Painel Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eee;
+            padding: 25px;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .admin-header {
+            border: 3px solid black;
+            background: #fff;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .admin-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .admin-header-icon {
+            width: 50px;
+            height: 50px;
+            background: #2c3e50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        .admin-header-icon i {
+            font-size: 24px;
+            color: #fff;
+        }
+
+        .admin-header-info h1 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #222;
+        }
+
+        .admin-header-info span {
+            font-size: 13px;
+            color: #888;
+            font-weight: 600;
+        }
+
+        .admin-header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-user-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .admin-user-badge i {
+            font-size: 16px;
+            color: #2c3e50;
+        }
+
+        .admin-logout-btn {
+            width: 44px;
+            height: 44px;
+            border: 2px solid black;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            color: #222;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .admin-logout-btn:hover {
+            background: #e74c3c;
+            color: #fff;
+            border-color: #c0392b;
+        }
+
+        /* ===== GRID DE CARDS ===== */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .admin-card {
+            border: 3px solid black;
+            background: #fff;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.15s, box-shadow 0.15s;
+            text-align: center;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .admin-card:active {
+            transform: translateY(0);
+        }
+
+        .admin-card-icon {
+            width: 76px;
+            height: 76px;
+            border: 3px solid #222;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            color: #222;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .admin-card:hover .admin-card-icon {
+            background: #222;
+            color: #fff;
+        }
+
+        .admin-card-titulo {
+            font-size: 15px;
+            font-weight: 700;
+            color: #222;
+        }
+
+        .admin-card-desc {
+            font-size: 12px;
+            color: #888;
+            line-height: 1.4;
+        }
+
+        /* Card especial - Modo Operador */
+        .admin-card.card-operador {
+            border-color: #2ecc71;
+        }
+
+        .admin-card.card-operador .admin-card-icon {
+            border-color: #2ecc71;
+            color: #2ecc71;
+        }
+
+        .admin-card.card-operador:hover .admin-card-icon {
+            background: #2ecc71;
+            color: #fff;
+        }
+
+        /* Card especial - Sair */
+        .admin-card.card-sair {
+            border-color: #e74c3c;
+        }
+
+        .admin-card.card-sair .admin-card-icon {
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .admin-card.card-sair:hover .admin-card-icon {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        /* Card especial - Dashboard */
+        .admin-card.card-dashboard {
+            border-color: #667eea;
+        }
+
+        .admin-card.card-dashboard .admin-card-icon {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .admin-card.card-dashboard:hover .admin-card-icon {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border-color: #764ba2;
+        }
+    </style>
 </head>
+
 <body>
-    <h1>Bem-vindo!  {{ current_user }}</h1>
-    <a href="{{ url_for('admin.cadastrar') }}">Cadastrar Funcionário</a><br>
-    <a href="{{ url_for('admin.excluir') }}">Excluir</a><br>
-    <a href="{{ url_for('admin.listar') }}">Listar</a><br>
-    <a href="{{ url_for('logout') }}">Sair</a><br>
+    <div class="container">
+
+        <div class="admin-header">
+            <div class="admin-header-left">
+                <div class="admin-header-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="admin-header-info">
+                    <h1>Painel Administrativo</h1>
+                    <span>Gerencie funcionários, pedidos e operações</span>
+                </div>
+            </div>
+            <div class="admin-header-right">
+                <div class="admin-user-badge">
+                    <i class="fa-solid fa-user-tie"></i>
+                    {{ current_user }}
+                </div>
+                <a href="/logout" class="admin-logout-btn" title="Sair">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="admin-grid">
+            <a class="admin-card" href="{{ url_for('admin.cadastrar') }}">
+                <div class="admin-card-icon">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <div class="admin-card-titulo">Cadastrar Funcionário</div>
+                <div class="admin-card-desc">Adicione novos operadores e administradores ao sistema</div>
+            </a>
+
+            <a class="admin-card" href="{{ url_for('admin.listar') }}">
+                <div class="admin-card-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="admin-card-titulo">Ver Funcionários</div>
+                <div class="admin-card-desc">Visualize, gerencie e demita funcionários cadastrados</div>
+            </a>
+
+            <a class="admin-card" href="{{ url_for('admin.verPedidos') }}">
+                <div class="admin-card-icon">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+                <div class="admin-card-titulo">Ver Pedidos</div>
+                <div class="admin-card-desc">Consulte pedidos com filtros por data, status e operador</div>
+            </a>
+
+            <a class="admin-card" href="{{ url_for('admin.cadastroProdutos') }}">
+                <div class="admin-card-icon">
+                    <i class="fa-solid fa-boxes-packing"></i>
+                </div>
+                <div class="admin-card-titulo">Cadastrar Produto</div>
+                <div class="admin-card-desc">Adicione e gerencie os produtos do cardápio</div>
+            </a>
+
+            <a class="admin-card card-dashboard" href="{{ url_for('admin.dashboard') }}">
+                <div class="admin-card-icon">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div class="admin-card-titulo">Dashboard</div>
+                <div class="admin-card-desc">Gráficos de vendas, comparativos e análise de desempenho</div>
+            </a>
+
+            <a class="admin-card card-operador" href="{{ url_for('operator.homeOperator') }}">
+                <div class="admin-card-icon">
+                    <i class="fa-solid fa-cash-register"></i>
+                </div>
+                <div class="admin-card-titulo">Modo Operador</div>
+                <div class="admin-card-desc">Acesse a tela de vendas e registre pedidos</div>
+            </a>
+            </a>
+        </div>
+
+    </div>
 </body>
+
 </html>

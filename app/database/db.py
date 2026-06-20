@@ -3,8 +3,10 @@ import sqlite3
 from datetime import date
 from werkzeug.security import generate_password_hash
 
-# Caminho do seu banco principal
-DB_PATH = r"C:\Users\pedro\OneDrive\Área de Trabalho\sat varejo flask\app\database\schema.db"
+import os
+
+# Caminho do seu banco principal (dinâmico e compatível com qualquer computador)
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema.db")
 
 
 # -----------------------------
@@ -83,6 +85,120 @@ def add_funcionario(nome, cpf: int, cargo, senha_hash, data_contratacao=None, at
     ''', (nome, cpf, cargo, senha_hash, data_contratacao, ativo))
     conn.commit()
     conn.close()
+    
+# -----------------------------
+# TABELA PRODUTO
+# -----------------------------
+def db_init_produto():
+    """
+    Cria a tabela 'produto' no schema.db, se ainda não existir.
+    Adiciona coluna 'ativo' caso a tabela já exista sem ela.
+    """
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS produto (
+                id     INTEGER PRIMARY KEY AUTOINCREMENT,
+                nome   TEXT NOT NULL,
+                icone  TEXT,
+                valor  REAL NOT NULL,
+                ativo  INTEGER NOT NULL DEFAULT 1
+            )
+        ''')
+        conn.commit()
+
+        # Migração: adiciona coluna 'ativo' se a tabela já existia sem ela
+        cursor.execute("PRAGMA table_info(produto)")
+        colunas = [col[1] for col in cursor.fetchall()]
+        if 'ativo' not in colunas:
+            cursor.execute("ALTER TABLE produto ADD COLUMN ativo INTEGER NOT NULL DEFAULT 1")
+            conn.commit()
+
+
+def addProduto(nome, icone, valor):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute('''
+        INSERT INTO produto (nome, icone, valor, ativo)
+        VALUES (?, ?, ?, 1)
+    ''', (nome, icone, valor))
+    conn.commit()
+    conn.close()
+
+
+def toggleProduto(produto_id):
+    """Alterna o campo ativo entre 0 e 1."""
+    executar_sql('UPDATE produto SET ativo = CASE WHEN ativo = 1 THEN 0 ELSE 1 END WHERE id = ?', (produto_id,))
+
+
+def deleteProduto(produto_id):
+    """Remove o produto do banco."""
+    executar_sql('DELETE FROM produto WHERE id = ?', (produto_id,))
+
+
+
+# -----------------------------
+# TABELA SANGRIAS
+# -----------------------------
+def db_init_sangria():
+    """
+    Cria a tabela 'sangrias' no schema.db, se ainda não existir.
+    """
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS sangrias (
+                id      INTEGER PRIMARY KEY AUTOINCREMENT,
+                valor   REAL NOT NULL,
+                motivo  TEXT,
+                usuario TEXT,
+                data    TEXT
+            )
+        ''')
+        conn.commit()
+
+
+# -----------------------------
+# TABELA PEDIDOS
+# -----------------------------
+def db_init_pedido():
+    """
+    Cria as tabelas 'pedidos' e 'pedido_itens' no schema.db, se ainda não existirem.
+    """
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS pedidos (
+                id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+                operador              TEXT NOT NULL,
+                data                  TEXT NOT NULL,
+                hora                  TEXT NOT NULL,
+                total                 REAL NOT NULL,
+                observacao            TEXT,
+                status                TEXT NOT NULL DEFAULT 'confirmado',
+                motivo_cancelamento   TEXT
+            )
+        ''')
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS pedido_itens (
+                id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                pedido_id       INTEGER NOT NULL,
+                produto_id      INTEGER,
+                produto_nome    TEXT NOT NULL,
+                quantidade      INTEGER NOT NULL,
+                valor_unitario  REAL NOT NULL,
+                subtotal        REAL NOT NULL,
+                FOREIGN KEY (pedido_id) REFERENCES pedidos(id)
+            )
+        ''')
+        conn.commit()
+
+        # Migração: adiciona coluna 'motivo_cancelamento' se a tabela já existia sem ela
+        cursor.execute("PRAGMA table_info(pedidos)")
+        colunas = [col[1] for col in cursor.fetchall()]
+        if 'motivo_cancelamento' not in colunas:
+            cursor.execute("ALTER TABLE pedidos ADD COLUMN motivo_cancelamento TEXT")
+            conn.commit()
 
 
 # -----------------------------
@@ -157,7 +273,9 @@ def db_init_all():
     """
     db_init_funcionario()
     db_init_note()
-    # se criar mais tabelas no futuro, adiciona aqui
+    db_init_produto()
+    db_init_sangria()
+    db_init_pedido()
 
 
 # Exemplo rápido de uso quando rodar esse arquivo direto

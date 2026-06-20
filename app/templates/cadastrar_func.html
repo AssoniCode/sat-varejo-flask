@@ -3,94 +3,199 @@
 <head>
     <meta charset="UTF-8">
     <title>Cadastrar Funcionário</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f7f7f7;
-            padding: 40px;
+            background: #eee;
+            padding: 25px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
         }
 
         .container {
-            background-color: white;
-            max-width: 400px;
-            margin: auto;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            margin: 0 auto;
         }
 
-        h2 {
-            text-align: center;
+        /* ===== HEADER ===== */
+        .page-header {
+            border: 3px solid black;
+            background: #fff;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             margin-bottom: 20px;
         }
 
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title i {
+            font-size: 24px;
+            color: #2c3e50;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #222;
+        }
+
+        .btn-voltar {
+            padding: 10px 16px;
+            background: #fff;
+            border: 2px solid black;
+            color: #222;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.15s;
+        }
+
+        .btn-voltar:hover {
+            background: #f0f0f0;
+        }
+
+        /* ===== FORMULÁRIO ===== */
+        .form-card {
+            border: 3px solid black;
+            background: #fff;
+            padding: 30px;
+        }
+
         .error-message {
-            color: red;
-            margin-bottom: 15px;
-            text-align: center;
+            background: #fdf0ef;
+            color: #c0392b;
+            border: 2px solid #e74c3c;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
+        .form-group {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
-        input[type="text"],
-        input[type="date"],
-        select {
+        .form-group label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #555;
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group select {
             width: 100%;
-            padding: 8px;
-            margin-top: 5px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s;
         }
 
-        button {
-            margin-top: 20px;
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #2c3e50;
+        }
+
+        .btn-submit {
+            margin-top: 10px;
             width: 100%;
+            padding: 14px;
             background-color: #2c3e50;
             color: white;
-            border: none;
-            padding: 10px;
-            font-size: 16px;
-            border-radius: 5px;
+            border: 2px solid #1a252f;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 6px;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.15s;
         }
 
-        button:hover {
-            background-color: #34495e;
+        .btn-submit:hover {
+            background-color: #1a252f;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>Cadastrar Funcionário</h2>
+    <div class="page-header">
+        <div class="header-title">
+            <i class="fa-solid fa-user-plus"></i>
+            <h1>Cadastrar Funcionário</h1>
+        </div>
+        <a href="{{ url_for('admin.homeAdmin') }}" class="btn-voltar">
+            <i class="fa-solid fa-arrow-left"></i> Voltar
+        </a>
+    </div>
 
-    {% if erro %}
-        <div class="error-message">{{ erro }}</div>
-    {% endif %}
+    <div class="form-card">
+        {% if erro %}
+            <div class="error-message">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                {{ erro }}
+            </div>
+        {% endif %}
 
-    <form action="/cadastrar_funcionario" method="POST">
-        <label for="nome">Nome:</label>
-        <input type="text" id="nome" name="nome" value="{{ nome or '' }}" required>
+        <form action="{{ url_for('admin.cadastrar_funcionario') }}" method="POST">
+            <div class="form-group">
+                <label for="nome">Nome Completo</label>
+                <input type="text" id="nome" name="nome" placeholder="Ex: João da Silva" value="{{ nome or '' }}" required>
+            </div>
 
-        <label for="cpf">CPF:</label>
-        <input type="text" id="cpf" name="cpf" maxlength="14" value="{{ cpf or '' }}" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            <div class="form-group">
+                <label for="cpf">CPF</label>
+                <input type="text" id="cpf" name="cpf" maxlength="14" placeholder="Apenas números" value="{{ cpf or '' }}" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
 
-        <label for="cargo">Cargo:</label>
-        <select id="cargo" name="cargo" required>
-            <option value="">Selecione</option>
-            <option value="admin" {% if cargo == 'admin' %}selected{% endif %}>Administrador</option>
-            <option value="operador" {% if cargo == 'operador' %}selected{% endif %}>Operador</option>
-        </select>
+            <div class="form-group">
+                <label for="cargo">Cargo</label>
+                <select id="cargo" name="cargo" required>
+                    <option value="">Selecione um cargo</option>
+                    <option value="admin" {% if cargo == 'admin' %}selected{% endif %}>Administrador</option>
+                    <option value="operador" {% if cargo == 'operador' %}selected{% endif %}>Operador</option>
+                </select>
+            </div>
 
-        <label for="senha">Senha:</label>
-        <input type="password" id="senha" name="senha" value="{{ senha or '' }}" required>
+            <div class="form-group">
+                <label for="senha">Senha de Acesso</label>
+                <input type="password" id="senha" name="senha" placeholder="Crie uma senha segura" required>
+            </div>
 
-        <button type="submit">Cadastrar</button>
-    </form>
+            <button type="submit" class="btn-submit">
+                <i class="fa-solid fa-check"></i> Cadastrar Funcionário
+            </button>
+        </form>
+    </div>
 </div>
 
 </body>

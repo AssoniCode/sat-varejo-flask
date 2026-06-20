@@ -1,568 +1,1572 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="utf-8" />
-  <title>Operador - Notas e Pedidos</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <style>
-    :root {
-      --ink: #2c3e50;
-      --muted: #7f8c8d;
-      --bg: #f5f7fa;
-      --card: #fff;
-      --brand: #6C4EB6;
-      --line: #e9eef3;
-      --danger: #e74c3c;
-      --danger-ink: #fff;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    body {
-      background: var(--bg);
-      color: var(--ink);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      padding: 2rem;
-    }
+        body {
+            background: #eee;
+            padding: 25px;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
+        .container {
+            height: calc(100vh - 50px);
+            display: flex;
+            flex-direction: column;
+        }
 
-    /* Ações topo */
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: flex-start;
-      margin-bottom: 1.5rem;
-    }
+        /* ===== TOPO ===== */
+        .topo {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
 
-    .btn {
-      background: var(--brand);
-      color: #fff;
-      border: none;
-      padding: 0.7em 1.1em;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.95rem;
-      transition: transform .1s ease, opacity .2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-    }
+        .barra {
+            flex: 1;
+            height: 60px;
+            border: 3px solid black;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            gap: 12px;
+        }
 
-    .btn:hover { opacity: .9; }
-    .btn:active { transform: translateY(1px); }
+        .barra-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: 2px solid black;
+            background: transparent;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #222;
+            transition: background 0.2s;
+        }
 
-    .btn--ghost {
-      background: #fff;
-      color: var(--ink);
-      border: 1px solid var(--line);
-    }
+        .barra-btn:hover {
+            background: #ddd;
+        }
 
-    .btn--danger {
-      background: var(--danger);
-      color: var(--danger-ink);
-      border: 1px solid transparent;
-    }
+        .barra-btn i {
+            font-size: 18px;
+        }
 
-    .btn--danger.btn--ghost {
-      background: #fff;
-      color: var(--danger);
-      border-color: rgba(231, 76, 60, .35);
-    }
+        .quadrado {
+            width: 60px;
+            height: 60px;
+            border: 3px solid black;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
 
-    .btn--success {
-      background: #27ae60;
-      color: #fff;
-      border: 1px solid transparent;
-    }
+        .logout-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 26px;
+            color: #222;
+            transition: color 0.2s;
+        }
 
-    .btn--success.btn--ghost {
-      background: #fff;
-      color: #27ae60;
-      border-color: rgba(39, 174, 96, .35);
-    }
+        .logout-btn:hover {
+            color: #c0392b;
+        }
 
-    .btn--sm {
-      padding: 0.45em 0.8em;
-      font-size: 0.8rem;
-      border-radius: 6px;
-    }
+        .barra-user {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+        }
 
-    /* Painel genérico (Notas / Pedidos / Sangria) */
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
-      overflow: hidden;
-      margin-bottom: 20px;
-    }
+        .barra-user i {
+            font-size: 16px;
+            color: #333;
+        }
 
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: .8rem 1.2rem;
-      border-bottom: 1px solid var(--line);
-    }
+        .barra-btn-admin {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: 2px solid #2c3e50;
+            background: #2c3e50;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            transition: background 0.2s;
+        }
 
-    .panel-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-    }
+        .barra-btn-admin:hover {
+            background: #1a252f;
+        }
 
-    .iconbtn {
-      background: none;
-      border: none;
-      font-size: 1.2rem;
-      cursor: pointer;
-      color: var(--muted);
-    }
-    .iconbtn:hover { color: var(--ink); }
+        /* ===== CONTEÚDO ===== */
+        .conteudo {
+            display: flex;
+            gap: 15px;
+            flex: 1;
+            min-height: 0;
+        }
 
-    /* NOTAS */
-    .notes-panel .panel-body {
-      padding: 1rem;
-    }
+        .esquerda {
+            flex: 2;
+            display: flex;
+            gap: 15px;
+            min-height: 0;
+        }
 
-    .notes-list {
-      list-style: none;
-      max-height: 420px;
-      overflow-y: auto;
-    }
+        .coluna {
+            flex: 1;
+            border: 3px solid black;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
 
-    .notes-item {
-      padding: 1rem 1.2rem;
-      border-bottom: 1px solid var(--line);
-    }
+        .direita {
+            flex: 1;
+            border: 3px solid black;
+            background: #fff;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
 
-    .notes-item:last-child {
-      border-bottom: none;
-    }
+        /* ===== TERCEIRA COLUNA — LISTA DE PEDIDOS ===== */
+        .pedidos-col-header {
+            flex-shrink: 0;
+            padding: 12px 14px;
+            border-bottom: 3px solid black;
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-    .notes-item__row {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      justify-content: space-between;
-    }
+        .pedidos-col-header i {
+            color: #555;
+        }
 
-    .notes-item__text {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
+        .pedidos-col-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+            min-height: 0;
+        }
 
-    .notes-item__meta {
-      font-size: .85rem;
-      color: var(--muted);
-      margin-bottom: .25rem;
-    }
+        .pedidos-col-vazio {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ccc;
+            gap: 10px;
+        }
 
-    .notes-item__content {
-      white-space: pre-wrap;
-      word-wrap: break-word;
-    }
+        .pedidos-col-vazio i {
+            font-size: 36px;
+        }
 
-    .notes-item__actions {
-      flex: 0 0 auto;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+        .pedidos-col-vazio span {
+            font-size: 13px;
+            font-weight: 600;
+        }
 
-    .notes-item--empty {
-      color: var(--muted);
-      text-align: center;
-      padding: 1.5rem;
-    }
+        /* Card de pedido (collapsed) */
+        .pedido-card {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #fafafa;
+            cursor: pointer;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            overflow: hidden;
+        }
 
-    .textarea {
-      width: 100%;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      resize: vertical;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 14px;
-    }
+        .pedido-card:hover {
+            border-color: #999;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
 
-    .textarea:focus {
-      border-color: var(--brand);
-      outline: none;
-    }
+        .pedido-card.expandido {
+            border-color: #333;
+        }
 
-    /* SANGRIA */
-    .sangria-panel .panel-body {
-      padding: 1rem;
-    }
+        .pedido-card-resumo {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            gap: 10px;
+        }
 
-    /* PEDIDOS */
-    .orders-panel .panel-body {
-      padding: 1.2rem;
-    }
+        .pedido-card-id {
+            font-size: 13px;
+            font-weight: 700;
+            color: #333;
+            min-width: 60px;
+        }
 
-    .orders-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr);
-      gap: 1.5rem;
-    }
+        .pedido-card-hora {
+            font-size: 12px;
+            color: #888;
+            flex: 1;
+        }
 
-    @media (max-width: 900px) {
-      .orders-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+        .pedido-card-total {
+            font-size: 14px;
+            font-weight: 800;
+            color: #2ecc71;
+            white-space: nowrap;
+        }
 
-    .orders-column-title {
-      font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: .8rem;
-    }
+        .pedido-card-seta {
+            font-size: 12px;
+            color: #aaa;
+            transition: transform 0.2s;
+        }
 
-    .form-field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
-    }
+        .pedido-card.expandido .pedido-card-seta {
+            transform: rotate(180deg);
+        }
 
-    .form-field label {
-      font-weight: 500;
-    }
+        /* Detalhes expandidos */
+        .pedido-card-detalhes {
+            display: none;
+            padding: 0 14px 14px;
+            border-top: 1px solid #eee;
+        }
 
-    .form-input,
-    .form-textarea {
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
+        .pedido-card.expandido .pedido-card-detalhes {
+            display: block;
+        }
 
-    .form-textarea {
-      resize: vertical;
-      min-height: 70px;
-    }
+        .pedido-card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 10px 0;
+            border-bottom: 2px dashed #eee;
+            margin-bottom: 10px;
+        }
 
-    .form-input:focus,
-    .form-textarea:focus {
-      border-color: var(--brand);
-      outline: none;
-    }
+        .pedido-card-info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+        }
 
-    .radio-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 4px;
-      font-size: 0.9rem;
-    }
+        .pedido-card-info-row strong {
+            color: #333;
+        }
 
-    .radio-group label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
+        .pedido-card-itens-titulo {
+            font-size: 11px;
+            font-weight: 700;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
 
-    .orders-submit {
-      margin-top: .8rem;
-      text-align: right;
-    }
+        .pedido-card-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 8px;
+            border: 1px solid #e8e8e8;
+            border-radius: 5px;
+            margin-bottom: 4px;
+            background: #fff;
+            gap: 6px;
+        }
 
-    .orders-list-wrapper {
-      max-height: 420px;
-      overflow-y: auto;               /* box com rolamento */
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: .8rem;
-      background: #fafbff;
-    }
+        .pedido-card-item-qty {
+            font-size: 12px;
+            font-weight: 700;
+            color: #888;
+            min-width: 24px;
+        }
 
-    .orders-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: .6rem;
-      font-size: 0.9rem;
-    }
+        .pedido-card-item-nome {
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
 
-    .orders-list-item {
-      padding-bottom: .6rem;
-      border-bottom: 1px dashed var(--line);
-    }
+        .pedido-card-item-preco {
+            font-size: 12px;
+            font-weight: 700;
+            color: #2ecc71;
+            white-space: nowrap;
+        }
 
-    .orders-list-item:last-child {
-      border-bottom: none;
-    }
+        .pedido-card-obs {
+            margin-top: 10px;
+            padding: 8px;
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+        }
 
-    .order-name {
-      font-weight: 600;
-    }
+        .pedido-card-obs-titulo {
+            font-size: 10px;
+            font-weight: 700;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
 
-    .order-price {
-      font-weight: 500;
-    }
+        .pedido-card-obs-texto {
+            font-size: 12px;
+            color: #555;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
 
-    .order-note,
-    .order-observacao,
-    .order-payment {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
+        /* Botões de ação do pedido */
+        .pedido-card-acoes {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
 
-    .order-actions {
-      margin-top: .5rem;
-      display: flex;
-      gap: .5rem;
-      justify-content: flex-end;
-    }
+        .pedido-card-acoes button {
+            flex: 1;
+            padding: 10px 0;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 700;
+            transition: filter 0.15s, transform 0.1s;
+        }
 
-  </style>
+        .pedido-card-acoes button:hover {
+            filter: brightness(0.9);
+            transform: translateY(-1px);
+        }
+
+        .pedido-card-btn-cancelar {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .pedido-card-btn-finalizar {
+            background: #2ecc71;
+            color: #fff;
+        }
+
+        /* ===== MODAL CANCELAR PEDIDO CONFIRMADO ===== */
+        .modal-cancelar-pedido-body label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .modal-cancelar-pedido-body textarea {
+            width: 100%;
+            height: 90px;
+            border: 2px solid #bbb;
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 13px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .modal-cancelar-pedido-body textarea:focus {
+            border-color: #e74c3c;
+        }
+
+        .modal-cancelar-pedido-erro {
+            color: #e74c3c;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 6px;
+            display: none;
+        }
+
+        /* ===== MODAL FINALIZAR PEDIDO ===== */
+        .modal-finalizar-body {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .modal-finalizar-body i {
+            font-size: 40px;
+            color: #2ecc71;
+            margin-bottom: 14px;
+        }
+
+        .modal-finalizar-body p {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .modal-finalizar-body strong {
+            color: #333;
+        }
+
+        .modal-btn-finalizar {
+            background: #2ecc71;
+            color: #fff;
+            border-color: #27ae60 !important;
+        }
+
+        .modal-btn-finalizar:hover {
+            background: #27ae60;
+        }
+
+        /* ===== GRID DE PRODUTOS (primeira coluna) ===== */
+        .produtos-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            min-height: 0;
+        }
+
+        .produtos-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .produto-card {
+            aspect-ratio: 1;
+            border: 2px solid #bbb;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            background: #fff;
+            transition: border-color 0.15s, background 0.15s, transform 0.1s;
+            padding: 6px;
+            text-align: center;
+        }
+
+        .produto-card:hover {
+            border-color: #333;
+            background: #f5f5f5;
+            transform: translateY(-1px);
+        }
+
+        .produto-card:active {
+            transform: scale(0.95);
+        }
+
+        .produto-card i {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .produto-card .produto-nome {
+            font-size: 14px;
+            font-weight: 600;
+            color: #444;
+            line-height: 1.2;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            width: 100%;
+        }
+
+        .produto-card .produto-preco {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .produtos-vazio {
+            color: #999;
+            font-size: 13px;
+            text-align: center;
+            padding: 30px 10px;
+        }
+
+        /* ===== INPUT OBSERVAÇÃO ===== */
+        .obs-area {
+            flex-shrink: 0;
+            border-top: 3px solid black;
+            padding: 10px;
+        }
+
+        .obs-area textarea {
+            width: 100%;
+            height: 100px;
+            border: 2px solid #bbb;
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .obs-area textarea:focus {
+            border-color: #333;
+        }
+
+        .obs-area label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        /* ===== SEGUNDA COLUNA — PEDIDO ===== */
+        .pedido-header {
+            flex-shrink: 0;
+            padding: 12px 14px;
+            border-bottom: 3px solid black;
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pedido-header i {
+            color: #555;
+        }
+
+        .pedido-lista {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+            padding: 8px;
+        }
+
+        .pedido-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #fafafa;
+            gap: 8px;
+        }
+
+        .pedido-item-qty {
+            font-size: 16px;
+            font-weight: 700;
+            color: #888;
+            min-width: 28px;
+            flex-shrink: 0;
+        }
+
+        .pedido-item-nome {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pedido-item-preco {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2ecc71;
+            white-space: nowrap;
+            margin-right: 6px;
+        }
+
+        .pedido-item-acoes {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .pedido-item-acoes button {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: filter 0.15s;
+        }
+
+        .pedido-item-acoes button:hover {
+            filter: brightness(0.85);
+        }
+
+        .btn-subtrair {
+            background: #f39c12;
+            color: #fff;
+        }
+
+        .btn-remover {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+
+
+        .pedido-vazio {
+            color: #bbb;
+            font-size: 13px;
+            text-align: center;
+            padding: 40px 10px;
+        }
+
+        .pedido-vazio i {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+
+        /* ===== TOTAL + BOTÕES ===== */
+        .pedido-footer {
+            flex-shrink: 0;
+            border-top: 3px solid black;
+            padding: 14px;
+        }
+
+        .pedido-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .pedido-total-label {
+            font-size: 15px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .pedido-total-valor {
+            font-size: 30px;
+            font-weight: 800;
+            color: #222;
+        }
+
+        .pedido-acoes {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pedido-acoes button {
+            flex: 1;
+            padding: 12px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 700;
+            transition: filter 0.15s, transform 0.1s;
+        }
+
+        .pedido-acoes button:hover {
+            filter: brightness(0.9);
+            transform: translateY(-1px);
+        }
+
+        .pedido-acoes button:active {
+            transform: translateY(0);
+        }
+
+        .btn-cancelar {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .btn-confirmar {
+            background: #2ecc71;
+            color: #fff;
+        }
+
+        /* ===== MODAL CANCELAMENTO ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.ativo {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fff;
+            border: 3px solid black;
+            width: 420px;
+            max-width: 90vw;
+            padding: 0;
+            animation: modalIn 0.25s ease-out;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.92);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 3px solid black;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #c0392b;
+        }
+
+        .modal-header i {
+            font-size: 20px;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-body label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .modal-body textarea {
+            width: 100%;
+            height: 90px;
+            border: 2px solid #bbb;
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 13px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .modal-body textarea:focus {
+            border-color: #e74c3c;
+        }
+
+        .modal-erro {
+            color: #e74c3c;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .modal-footer {
+            padding: 14px 20px;
+            border-top: 2px solid #eee;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-footer button {
+            padding: 10px 22px;
+            border: 2px solid black;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .modal-btn-voltar {
+            background: #fff;
+            color: #333;
+        }
+
+        .modal-btn-voltar:hover {
+            background: #f0f0f0;
+        }
+
+        .modal-btn-cancelar {
+            background: #e74c3c;
+            color: #fff;
+            border-color: #c0392b !important;
+        }
+
+        .modal-btn-cancelar:hover {
+            background: #c0392b;
+        }
+
+        /* ===== MODAL SANGRIA ===== */
+        .modal-sangria-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-sangria-body label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        .modal-sangria-body input,
+        .modal-sangria-body textarea {
+            width: 100%;
+            border: 2px solid #bbb;
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .modal-sangria-body input:focus,
+        .modal-sangria-body textarea:focus {
+            border-color: #e74c3c;
+        }
+
+        .modal-sangria-body textarea {
+            height: 70px;
+            resize: none;
+        }
+
+        .modal-sangria-erro {
+            color: #e74c3c;
+            font-size: 12px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .modal-header-sangria {
+            padding: 16px 20px;
+            border-bottom: 3px solid black;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+
+        .modal-header-sangria i {
+            font-size: 20px;
+        }
+
+        .modal-btn-sangria {
+            background: #e74c3c;
+            color: #fff;
+            border-color: #c0392b !important;
+        }
+
+        .modal-btn-sangria:hover {
+            background: #c0392b;
+        }
+    </style>
 </head>
-<body>
-  <div class="container">
 
-    <div class="actions">
-      <button id="openNote" class="btn">Nova Nota</button>
-      <button id="toggleNotes" class="btn btn--ghost">Ver Notas</button>
-      <!-- botão de sangria vermelho -->
-      <button id="sangria" class="btn btn--danger">Sangria</button>
-      <button id="logout" class="btn btn--danger">Sair</button>
+<body>
+
+    <div class="container">
+
+        <div class="topo">
+            <div class="barra">
+                <button class="barra-btn" onclick="abrirModalSangria()">
+                    <i class="fa-solid fa-money-bills"></i> Sangria
+                </button>
+                <button class="barra-btn" onclick="window.location.href='/cadastrarProduto'">
+                    <i class="fa-solid fa-boxes-packing"></i> Cadastrar Produto
+                </button>
+                {% if user_cargo == 'admin' %}
+                <button class="barra-btn-admin" onclick="window.location.href='/homeAdmin'">
+                    <i class="fa-solid fa-shield-halved"></i> Painel Admin
+                </button>
+                {% endif %}
+                <div class="barra-user">
+                    <i class="fa-solid fa-user-circle"></i>
+                    {{ user_nome }}
+                </div>
+            </div>
+            <div class="quadrado">
+                <a href="/logout" class="logout-btn" title="Sair">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="conteudo">
+            <div class="esquerda">
+                <!-- Primeira coluna: produtos + observação -->
+                <div class="coluna">
+                    <div class="produtos-scroll">
+                        {% if produtos and produtos|length > 0 %}
+                        <div class="produtos-grid">
+                            {% for p in produtos %}
+                            <div class="produto-card" data-id="{{ p.id }}" data-nome="{{ p.nome }}"
+                                data-valor="{{ p.valor }}" onclick="selecionarProduto(this)">
+                                <i class="{{ p.icone or 'fa-solid fa-box' }}"></i>
+                                <div class="produto-nome">{{ p.nome }}</div>
+                                <div class="produto-preco">R$ {{ '%.2f' | format(p.valor) }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="produtos-vazio">
+                            <i class="fa-solid fa-box-open"
+                                style="font-size:28px; margin-bottom:8px; display:block;"></i>
+                            Nenhum produto cadastrado.<br>
+                            Use o botão "Cadastrar Produto" acima.
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="obs-area">
+                        <label for="observacao"><i class="fa-solid fa-pen"></i> Observação</label>
+                        <textarea id="observacao" placeholder="Ex: sem cebola, bem passado..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Segunda coluna: pedido -->
+                <div class="coluna">
+                    <div class="pedido-header">
+                        <i class="fa-solid fa-receipt"></i> Pedido
+                    </div>
+
+                    <div class="pedido-lista" id="pedidoLista">
+                        <div class="pedido-vazio" id="pedidoVazio">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            Selecione produtos ao lado
+                        </div>
+                    </div>
+
+                    <div class="pedido-footer">
+                        <div class="pedido-total">
+                            <span class="pedido-total-label">Total</span>
+                            <span class="pedido-total-valor" id="pedidoTotal">R$ 0,00</span>
+                        </div>
+                        <div class="pedido-acoes">
+                            <button class="btn-cancelar" id="btnCancelar" onclick="abrirModalCancelar()">
+                                <i class="fa-solid fa-x"></i>
+                            </button>
+                            <button class="btn-confirmar" id="btnConfirmar" onclick="confirmarPedido()">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="direita" id="colunaDireita">
+                <div class="pedidos-col-header">
+                    <i class="fa-solid fa-clipboard-list"></i> Pedidos Confirmados
+                </div>
+                <div class="pedidos-col-scroll" id="pedidosColScroll">
+                    {% if pedidos_confirmados and pedidos_confirmados|length > 0 %}
+                        {% for p in pedidos_confirmados %}
+                        <div class="pedido-card" data-pedido-id="{{ p.id }}" onclick="toggleCardPedido(this, event)">
+                            <div class="pedido-card-resumo">
+                                <span class="pedido-card-id">#{{ p.id }}</span>
+                                <span class="pedido-card-hora">{{ p.hora }}</span>
+                                <span class="pedido-card-total">R$ {{ '%.2f' | format(p.total) }}</span>
+                                <i class="fa-solid fa-chevron-down pedido-card-seta"></i>
+                            </div>
+                            <div class="pedido-card-detalhes">
+                                <div class="pedido-card-info">
+                                    <div class="pedido-card-info-row">
+                                        <span>Operador</span>
+                                        <strong>{{ p.operador }}</strong>
+                                    </div>
+                                    <div class="pedido-card-info-row">
+                                        <span>Data</span>
+                                        <strong>{{ p.data }}</strong>
+                                    </div>
+                                    <div class="pedido-card-info-row">
+                                        <span>Hora</span>
+                                        <strong>{{ p.hora }}</strong>
+                                    </div>
+                                </div>
+                                <div class="pedido-card-itens-titulo">Itens do Pedido</div>
+                                {% for item in p.itens %}
+                                <div class="pedido-card-item">
+                                    <span class="pedido-card-item-qty">{{ item.quantidade }}x</span>
+                                    <span class="pedido-card-item-nome">{{ item.produto_nome }}</span>
+                                    <span class="pedido-card-item-preco">R$ {{ '%.2f' | format(item.subtotal) }}</span>
+                                </div>
+                                {% endfor %}
+                                {% if p.observacao %}
+                                <div class="pedido-card-obs">
+                                    <div class="pedido-card-obs-titulo"><i class="fa-solid fa-pen"></i> Observação</div>
+                                    <div class="pedido-card-obs-texto">{{ p.observacao }}</div>
+                                </div>
+                                {% endif %}
+                                <div class="pedido-card-acoes">
+                                    <button class="pedido-card-btn-cancelar" onclick="abrirModalCancelarPedido({{ p.id }})">
+                                        <i class="fa-solid fa-x"></i> Cancelar
+                                    </button>
+                                    <button class="pedido-card-btn-finalizar" onclick="abrirModalFinalizarPedido({{ p.id }})">
+                                        <i class="fa-solid fa-check"></i> Finalizar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="pedidos-col-vazio" id="pedidosColVazio">
+                            <i class="fa-solid fa-file-invoice"></i>
+                            <span>Nenhum pedido confirmado</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <main>
-      <h2>Bem vindo! {{ user.nome }}</h2>
-
-      <!-- Editor de Nova Nota -->
-      <section id="noteEditor" class="panel notes-panel" hidden>
-        <header class="panel-header">
-          <span class="panel-title">Nova Nota</span>
-          <button id="noteClose" class="iconbtn" aria-label="Fechar">✕</button>
-        </header>
-        <div class="panel-body">
-          <form action="/salvarNota" method="POST">
-            <textarea name="conteudo" class="textarea" rows="5" required placeholder="Digite sua anotação..."></textarea>
-            <div style="margin-top:10px; text-align:right;">
-              <button type="submit" class="btn">Salvar</button>
+    <!-- Modal cancelar pedido confirmado -->
+    <div class="modal-overlay" id="modalCancelarPedido">
+        <div class="modal-box">
+            <div class="modal-header">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Cancelar Pedido
             </div>
-          </form>
+            <div class="modal-cancelar-pedido-body" style="padding: 20px;">
+                <label for="motivoCancelamentoPedido">Informe o motivo do cancelamento *</label>
+                <textarea id="motivoCancelamentoPedido" placeholder="Ex: cliente desistiu, erro no pedido..."></textarea>
+                <div class="modal-cancelar-pedido-erro" id="modalCancelarPedidoErro">
+                    <i class="fa-solid fa-circle-exclamation"></i> Preencha o motivo para cancelar.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn-voltar" onclick="fecharModalCancelarPedido()">Voltar</button>
+                <button class="modal-btn-cancelar" onclick="executarCancelamentoPedido()">
+                    <i class="fa-solid fa-x"></i> Cancelar Pedido
+                </button>
+            </div>
         </div>
-      </section>
+    </div>
 
-      <!-- Painel de Sangria -->
-      <section id="sangriaPanel" class="panel sangria-panel" hidden>
-        <header class="panel-header">
-          <span class="panel-title">Registrar Sangria</span>
-          <button id="sangriaClose" class="iconbtn" aria-label="Fechar">✕</button>
-        </header>
-        <div class="panel-body">
-          <form action="/registrarSangria" method="POST">
-            <div class="form-field">
-              <label for="valorSangria">Valor (R$):</label>
-              <input type="number"
-                     id="valorSangria"
-                     name="valor"
-                     class="form-input"
-                     step="0.01"
-                     min="0.01"
-                     required>
+    <!-- Modal finalizar pedido -->
+    <div class="modal-overlay" id="modalFinalizarPedido">
+        <div class="modal-box">
+            <div class="modal-header" style="color: #27ae60;">
+                <i class="fa-solid fa-circle-check"></i>
+                Finalizar Pedido
             </div>
-
-            <div class="form-field">
-              <label for="motivoSangria">Motivo:</label>
-              <input type="text"
-                     id="motivoSangria"
-                     name="motivo"
-                     class="form-input"
-                     required>
+            <div class="modal-finalizar-body">
+                <i class="fa-solid fa-circle-check"></i>
+                <p>Tem certeza que deseja <strong>finalizar</strong> este pedido?<br>Essa ação não pode ser desfeita.</p>
             </div>
-
-            <div style="margin-top:10px; text-align:right;">
-              <button type="submit" class="btn btn--danger">Registrar Sangria</button>
+            <div class="modal-footer">
+                <button class="modal-btn-voltar" onclick="fecharModalFinalizarPedido()">Voltar</button>
+                <button class="modal-btn-finalizar" onclick="executarFinalizarPedido()">
+                    <i class="fa-solid fa-check"></i> Finalizar Pedido
+                </button>
             </div>
-          </form>
         </div>
-      </section>
+    </div>
 
-      <!-- Painel de Notas -->
-      <section id="notesPanel" class="panel notes-panel" hidden>
-        <header class="panel-header">
-          <span class="panel-title">Notas Salvas</span>
-          <button id="notesClose" class="iconbtn" aria-label="Fechar">✕</button>
-        </header>
-        <ul class="notes-list">
-          {% if notas %}
-            {% for nota in notas %}
-              <li class="notes-item">
-                <div class="notes-item__row">
-                  <div class="notes-item__text">
-                    <div class="notes-item__meta">
-                      <strong>{{ nota['data_mod'] }}</strong>
+    <!-- Modal de cancelamento -->
+    <div class="modal-overlay" id="modalCancelar">
+        <div class="modal-box">
+            <div class="modal-header">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Cancelar Pedido
+            </div>
+            <div class="modal-body">
+                <label for="motivoCancelamento">Informe o motivo do cancelamento *</label>
+                <textarea id="motivoCancelamento" placeholder="Ex: cliente desistiu, erro no pedido..."></textarea>
+                <div class="modal-erro" id="modalErro">
+                    <i class="fa-solid fa-circle-exclamation"></i> Preencha o motivo para cancelar.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn-voltar" onclick="fecharModalCancelar()">Voltar</button>
+                <button class="modal-btn-cancelar" onclick="executarCancelamento()">
+                    <i class="fa-solid fa-x"></i> Cancelar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de sangria -->
+    <div class="modal-overlay" id="modalSangria">
+        <div class="modal-box">
+            <div class="modal-header-sangria">
+                <i class="fa-solid fa-money-bills"></i>
+                Registrar Sangria
+            </div>
+            <form id="formSangria" action="{{ url_for('operator.registrarSangria') }}" method="POST">
+                <div class="modal-sangria-body">
+                    <div>
+                        <label for="sangriaValor">Valor (R$)</label>
+                        <input type="number" id="sangriaValor" name="valor" step="0.01" min="0.01"
+                            placeholder="Ex: 50.00" required>
                     </div>
-                    <div class="notes-item__content">{{ nota['conteudo'] }}</div>
-                  </div>
-
-                  <!-- AÇÃO: Remover nota (POST /removerNota) -->
-                  <form class="notes-item__actions" action="/removerNota" method="POST">
-                    <input type="hidden" name="id" value="{{ nota['id'] }}">
-                    <button type="submit" class="btn btn--ghost btn--danger btn--sm" title="Remover">Remover</button>
-                  </form>
+                    <div>
+                        <label for="sangriaMotivo">Motivo</label>
+                        <textarea id="sangriaMotivo" name="motivo" placeholder="Ex: Troco, pagamento fornecedor..."
+                            required></textarea>
+                    </div>
+                    <div class="modal-sangria-erro" id="sangriaErro">
+                        <i class="fa-solid fa-circle-exclamation"></i> Preencha todos os campos.
+                    </div>
                 </div>
-              </li>
-            {% endfor %}
-          {% else %}
-            <li class="notes-item notes-item--empty">Nenhuma nota encontrada.</li>
-          {% endif %}
-        </ul>
-      </section>
-
-      <!-- Painel de Pedidos -->
-      <section class="panel orders-panel">
-        <header class="panel-header">
-          <span class="panel-title">Pedidos</span>
-        </header>
-        <div class="panel-body">
-          <div class="orders-grid">
-            <!-- Coluna Esquerda: Criar Pedido -->
-            <div class="orders-column orders-column--form">
-              <h2 class="orders-column-title">Criar Pedido</h2>
-              <form action="/cadastrarPedido" method="POST">
-                <div class="form-field">
-                  <label for="nome">Nome do Item:</label>
-                  <input type="text" id="nome" name="nome" class="form-input" required>
+                <div class="modal-footer">
+                    <button type="button" class="modal-btn-voltar" onclick="fecharModalSangria()">Cancelar</button>
+                    <button type="submit" class="modal-btn-sangria">
+                        <i class="fa-solid fa-check"></i> Registrar
+                    </button>
                 </div>
-
-                <div class="form-field">
-                  <label for="preco">Preço (R$):</label>
-                  <input type="number" id="preco" name="preco" class="form-input" step="0.01" min="0" required>
-                </div>
-
-                <div class="form-field">
-                  <label for="nota">Nota (opcional):</label>
-                  <textarea id="nota" name="nota" class="form-textarea" rows="3" placeholder="Digite observações..."></textarea>
-                </div>
-
-                <div class="form-field">
-                  <label>Forma de Pagamento:</label>
-                  <div class="radio-group">
-                    <label><input type="radio" name="formaDePagamento" value="dinheiro" required> Dinheiro</label>
-                    <label><input type="radio" name="formaDePagamento" value="cartao" required> Cartão</label>
-                    <label><input type="radio" name="formaDePagamento" value="pix" required> Pix</label>
-                  </div>
-                </div>
-
-                <div class="orders-submit">
-                  <button type="submit" class="btn">Cadastrar</button>
-                </div>
-              </form>
-            </div>
-
-            <!-- Coluna Direita: Listagem de Pedidos -->
-            <div class="orders-column orders-column--list">
-              <h2 class="orders-column-title">Pedidos em andamento</h2>
-              <div class="orders-list-wrapper">
-                <ul class="orders-list">
-                  {% for pedido in pedidos %}
-                    <li class="orders-list-item">
-                      <div class="order-name">
-                        {{ pedido.nome }} <span class="order-price">- R$ {{ "%.2f"|format(pedido.preco) }}</span>
-                      </div>
-                      {% if pedido.nota %}
-                        <div class="order-note">Nota: {{ pedido.nota }}</div>
-                      {% endif %}
-                      <div class="order-payment">Forma de Pagamento: {{ pedido.formaDePagamento }}</div>
-                      {% if pedido.observacao %}
-                        <div class="order-observacao">Observação: {{ pedido.observacao }}</div>
-                      {% endif %}
-                      <div class="order-observacao">
-                        Hora: {{ pedido.dataCriacao[11:16] }}
-                      </div>
-
-                      <div class="order-actions">
-                        <form action="/fecharPedido" method="POST">
-                          <input type="hidden" name="id" value="{{ pedido.id }}">
-                          <button type="submit" class="btn btn--success btn--sm">Fechar</button>
-                        </form>
-                        <form action="/cancelarPedido" method="POST">
-                          <input type="hidden" name="id" value="{{ pedido.id }}">
-                          <button type="submit" class="btn btn--ghost btn--danger btn--sm">Cancelar</button>
-                        </form>
-                      </div>
-                    </li>
-                  {% else %}
-                    <li class="orders-list-item">Nenhum pedido cadastrado.</li>
-                  {% endfor %}
-                </ul>
-              </div>
-            </div>
-          </div>
+            </form>
         </div>
-      </section>
+    </div>
 
-    </main>
-  </div>
+    <script>
+        /* ========== ESTADO ========== */
+        // { id, nome, valorUnit, qtd }
+        let itensPedido = [];
 
-  <script>
-    const openNoteBtn    = document.getElementById('openNote');
-    const toggleNotesBtn = document.getElementById('toggleNotes');
-    const logoutButton   = document.getElementById('logout');
-    const noteEditor     = document.getElementById('noteEditor');
-    const notesPanel     = document.getElementById('notesPanel');
+        /* ========== SELEÇÃO DE PRODUTO ========== */
+        function selecionarProduto(el) {
+            const id = el.dataset.id;
+            const nome = el.dataset.nome;
+            const valor = parseFloat(el.dataset.valor);
 
-    const sangriaButton  = document.getElementById('sangria');
-    const sangriaPanel   = document.getElementById('sangriaPanel');
-    const sangriaCloseBtn = document.getElementById('sangriaClose');
+            const existente = itensPedido.find(item => item.id === id);
+            if (existente) {
+                existente.qtd++;
+            } else {
+                itensPedido.push({ id, nome, valorUnit: valor, qtd: 1 });
+            }
 
-    const noteCloseBtn   = document.getElementById('noteClose');
-    const notesCloseBtn  = document.getElementById('notesClose');
+            renderizarPedido();
+        }
 
-    openNoteBtn.addEventListener('click', () => {
-      const wasHidden = noteEditor.hidden;
-      noteEditor.hidden = !wasHidden;
-      notesPanel.hidden = true;   // esconde painel de notas
-      sangriaPanel.hidden = true; // esconde painel de sangria
-    });
+        /* ========== RENDERIZAR LISTA DO PEDIDO ========== */
+        function renderizarPedido() {
+            const lista = document.getElementById('pedidoLista');
+            const totalEl = document.getElementById('pedidoTotal');
 
-    noteCloseBtn.addEventListener('click', () => {
-      noteEditor.hidden = true;
-    });
+            lista.innerHTML = '';
 
-    notesCloseBtn.addEventListener('click', () => {
-      notesPanel.hidden = true;
-    });
+            if (itensPedido.length === 0) {
+                lista.innerHTML = `
+                    <div class="pedido-vazio" id="pedidoVazio">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        Selecione produtos ao lado
+                    </div>`;
+                totalEl.textContent = 'R$ 0,00';
+                return;
+            }
 
-    toggleNotesBtn.addEventListener('click', () => {
-      notesPanel.hidden = !notesPanel.hidden;
-      noteEditor.hidden = true;
-      sangriaPanel.hidden = true;
-    });
+            let total = 0;
+            itensPedido.forEach(item => {
+                const subtotal = item.valorUnit * item.qtd;
+                total += subtotal;
+                const div = document.createElement('div');
+                div.className = 'pedido-item';
+                div.dataset.id = item.id;
+                div.innerHTML = `
+                    <span class="pedido-item-qty">${item.qtd}x</span>
+                    <span class="pedido-item-nome">${item.nome}</span>
+                    <span class="pedido-item-preco">R$ ${subtotal.toFixed(2).replace('.', ',')}</span>
+                    <span class="pedido-item-acoes">
+                        <button class="btn-subtrair" onclick="subtrairItem('${item.id}')" title="Subtrair 1">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <button class="btn-remover" onclick="removerItem('${item.id}')" title="Remover">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </span>
+                `;
+                lista.appendChild(div);
+            });
 
-    sangriaButton.addEventListener('click', () => {
-      const wasHidden = sangriaPanel.hidden;
-      sangriaPanel.hidden = !wasHidden;
-      noteEditor.hidden = true;
-      notesPanel.hidden = true;
-    });
+            totalEl.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
 
-    sangriaCloseBtn.addEventListener('click', () => {
-      sangriaPanel.hidden = true;
-    });
+        /* ========== CONFIRMAR PEDIDO ========== */
+        function confirmarPedido() {
+            if (itensPedido.length === 0) return;
 
-    logoutButton.addEventListener('click', () => {
-      window.location.href = "/logout";
-    });
-  </script>
+            const observacao = document.getElementById('observacao').value.trim();
+
+            const payload = {
+                itens: itensPedido.map(item => ({
+                    id: item.id,
+                    nome: item.nome,
+                    valorUnit: item.valorUnit,
+                    qtd: item.qtd
+                })),
+                observacao: observacao
+            };
+
+            fetch('/salvarPedido', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.sucesso) {
+                    adicionarCardPedido(data.pedido);
+                    limparPedido();
+                    document.getElementById('observacao').value = '';
+                } else {
+                    alert('Erro ao salvar pedido: ' + (data.erro || 'Erro desconhecido'));
+                }
+            })
+            .catch(err => {
+                console.error('Erro:', err);
+                alert('Erro de conexão ao salvar o pedido.');
+            });
+        }
+
+        /* ========== ADICIONAR CARD DO PEDIDO NA TERCEIRA COLUNA ========== */
+        function adicionarCardPedido(pedido) {
+            const scroll = document.getElementById('pedidosColScroll');
+
+            // Remover mensagem de vazio se existir
+            const vazio = document.getElementById('pedidosColVazio');
+            if (vazio) vazio.remove();
+
+            let itensHtml = '';
+            pedido.itens.forEach(item => {
+                itensHtml += `
+                    <div class="pedido-card-item">
+                        <span class="pedido-card-item-qty">${item.qtd}x</span>
+                        <span class="pedido-card-item-nome">${item.nome}</span>
+                        <span class="pedido-card-item-preco">R$ ${item.subtotal.toFixed(2).replace('.', ',')}</span>
+                    </div>
+                `;
+            });
+
+            let obsHtml = '';
+            if (pedido.observacao) {
+                obsHtml = `
+                    <div class="pedido-card-obs">
+                        <div class="pedido-card-obs-titulo"><i class="fa-solid fa-pen"></i> Observação</div>
+                        <div class="pedido-card-obs-texto">${pedido.observacao}</div>
+                    </div>
+                `;
+            }
+
+            const card = document.createElement('div');
+            card.className = 'pedido-card';
+            card.dataset.pedidoId = pedido.id;
+            card.setAttribute('onclick', 'toggleCardPedido(this, event)');
+            card.innerHTML = `
+                <div class="pedido-card-resumo">
+                    <span class="pedido-card-id">#${pedido.id}</span>
+                    <span class="pedido-card-hora">${pedido.hora}</span>
+                    <span class="pedido-card-total">R$ ${pedido.total.toFixed(2).replace('.', ',')}</span>
+                    <i class="fa-solid fa-chevron-down pedido-card-seta"></i>
+                </div>
+                <div class="pedido-card-detalhes">
+                    <div class="pedido-card-info">
+                        <div class="pedido-card-info-row">
+                            <span>Operador</span>
+                            <strong>${pedido.operador}</strong>
+                        </div>
+                        <div class="pedido-card-info-row">
+                            <span>Data</span>
+                            <strong>${pedido.data}</strong>
+                        </div>
+                        <div class="pedido-card-info-row">
+                            <span>Hora</span>
+                            <strong>${pedido.hora}</strong>
+                        </div>
+                    </div>
+                    <div class="pedido-card-itens-titulo">Itens do Pedido</div>
+                    ${itensHtml}
+                    ${obsHtml}
+                    <div class="pedido-card-acoes">
+                        <button class="pedido-card-btn-cancelar" onclick="abrirModalCancelarPedido(${pedido.id})">
+                            <i class="fa-solid fa-x"></i> Cancelar
+                        </button>
+                        <button class="pedido-card-btn-finalizar" onclick="abrirModalFinalizarPedido(${pedido.id})">
+                            <i class="fa-solid fa-check"></i> Finalizar
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Inserir no topo da lista
+            scroll.insertBefore(card, scroll.firstChild);
+        }
+
+        /* ========== TOGGLE EXPANDIR/COLAPSAR CARD ========== */
+        function toggleCardPedido(card, event) {
+            // Não expandir se clicou em um botão de ação
+            if (event.target.closest('.pedido-card-acoes')) return;
+            card.classList.toggle('expandido');
+        }
+
+        /* ========== MODAL CANCELAR PEDIDO CONFIRMADO ========== */
+        let pedidoCancelarId = null;
+
+        function abrirModalCancelarPedido(id) {
+            event.stopPropagation();
+            pedidoCancelarId = id;
+            document.getElementById('modalCancelarPedido').classList.add('ativo');
+            document.getElementById('motivoCancelamentoPedido').value = '';
+            document.getElementById('modalCancelarPedidoErro').style.display = 'none';
+            document.getElementById('motivoCancelamentoPedido').focus();
+        }
+
+        function fecharModalCancelarPedido() {
+            document.getElementById('modalCancelarPedido').classList.remove('ativo');
+            pedidoCancelarId = null;
+        }
+
+        function executarCancelamentoPedido() {
+            const motivo = document.getElementById('motivoCancelamentoPedido').value.trim();
+            if (!motivo) {
+                document.getElementById('modalCancelarPedidoErro').style.display = 'block';
+                document.getElementById('motivoCancelamentoPedido').focus();
+                return;
+            }
+
+            fetch('/cancelarPedidoConfirmado', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pedido_id: pedidoCancelarId, motivo: motivo })
+            })
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.sucesso) {
+                    // Remover o card da lista
+                    const card = document.querySelector(`.pedido-card[data-pedido-id="${pedidoCancelarId}"]`);
+                    if (card) card.remove();
+
+                    // Verificar se a lista ficou vazia
+                    const scroll = document.getElementById('pedidosColScroll');
+                    if (!scroll.querySelector('.pedido-card')) {
+                        scroll.innerHTML = `
+                            <div class="pedidos-col-vazio" id="pedidosColVazio">
+                                <i class="fa-solid fa-file-invoice"></i>
+                                <span>Nenhum pedido confirmado</span>
+                            </div>
+                        `;
+                    }
+
+                    fecharModalCancelarPedido();
+                } else {
+                    alert('Erro ao cancelar: ' + (data.erro || 'Erro desconhecido'));
+                }
+            })
+            .catch(err => {
+                console.error('Erro:', err);
+                alert('Erro de conexão ao cancelar o pedido.');
+            });
+        }
+
+        /* ========== MODAL FINALIZAR PEDIDO ========== */
+        let pedidoFinalizarId = null;
+
+        function abrirModalFinalizarPedido(id) {
+            event.stopPropagation();
+            pedidoFinalizarId = id;
+            document.getElementById('modalFinalizarPedido').classList.add('ativo');
+        }
+
+        function fecharModalFinalizarPedido() {
+            document.getElementById('modalFinalizarPedido').classList.remove('ativo');
+            pedidoFinalizarId = null;
+        }
+
+        function executarFinalizarPedido() {
+            fetch('/finalizarPedido', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pedido_id: pedidoFinalizarId })
+            })
+            .then(resp => resp.json())
+            .then(data => {
+                if (data.sucesso) {
+                    // Remover o card da lista
+                    const card = document.querySelector(`.pedido-card[data-pedido-id="${pedidoFinalizarId}"]`);
+                    if (card) card.remove();
+
+                    // Verificar se a lista ficou vazia
+                    const scroll = document.getElementById('pedidosColScroll');
+                    if (!scroll.querySelector('.pedido-card')) {
+                        scroll.innerHTML = `
+                            <div class="pedidos-col-vazio" id="pedidosColVazio">
+                                <i class="fa-solid fa-file-invoice"></i>
+                                <span>Nenhum pedido confirmado</span>
+                            </div>
+                        `;
+                    }
+
+                    fecharModalFinalizarPedido();
+                } else {
+                    alert('Erro ao finalizar: ' + (data.erro || 'Erro desconhecido'));
+                }
+            })
+            .catch(err => {
+                console.error('Erro:', err);
+                alert('Erro de conexão ao finalizar o pedido.');
+            });
+        }
+
+        /* ========== MODAL CANCELAR (pedido em construção) ========== */
+        function abrirModalCancelar() {
+            if (itensPedido.length === 0) return;
+            document.getElementById('modalCancelar').classList.add('ativo');
+            document.getElementById('motivoCancelamento').value = '';
+            document.getElementById('modalErro').style.display = 'none';
+            document.getElementById('motivoCancelamento').focus();
+        }
+
+        function fecharModalCancelar() {
+            document.getElementById('modalCancelar').classList.remove('ativo');
+        }
+
+        function executarCancelamento() {
+            const motivo = document.getElementById('motivoCancelamento').value.trim();
+            if (!motivo) {
+                document.getElementById('modalErro').style.display = 'block';
+                document.getElementById('motivoCancelamento').focus();
+                return;
+            }
+            console.log('Pedido cancelado. Motivo:', motivo);
+            fecharModalCancelar();
+            limparPedido();
+        }
+
+        /* ========== LIMPAR TUDO ========== */
+        function limparPedido() {
+            itensPedido = [];
+            renderizarPedido();
+        }
+
+        /* ========== SUBTRAIR / REMOVER ITEM ========== */
+        function subtrairItem(id) {
+            const item = itensPedido.find(i => i.id === id);
+            if (!item) return;
+            item.qtd--;
+            if (item.qtd <= 0) {
+                itensPedido = itensPedido.filter(i => i.id !== id);
+            }
+            renderizarPedido();
+        }
+
+        function removerItem(id) {
+            itensPedido = itensPedido.filter(i => i.id !== id);
+            renderizarPedido();
+        }
+
+        /* ========== MODAL SANGRIA ========== */
+        function abrirModalSangria() {
+            document.getElementById('modalSangria').classList.add('ativo');
+            document.getElementById('sangriaValor').value = '';
+            document.getElementById('sangriaMotivo').value = '';
+            document.getElementById('sangriaErro').style.display = 'none';
+            document.getElementById('sangriaValor').focus();
+        }
+
+        function fecharModalSangria() {
+            document.getElementById('modalSangria').classList.remove('ativo');
+        }
+
+        document.getElementById('formSangria').addEventListener('submit', function (e) {
+            const valor = document.getElementById('sangriaValor').value.trim();
+            const motivo = document.getElementById('sangriaMotivo').value.trim();
+            if (!valor || !motivo) {
+                e.preventDefault();
+                document.getElementById('sangriaErro').style.display = 'block';
+                return;
+            }
+        });
+
+        /* Fechar modais clicando fora */
+        document.getElementById('modalCancelar').addEventListener('click', function (e) {
+            if (e.target === this) fecharModalCancelar();
+        });
+
+        document.getElementById('modalSangria').addEventListener('click', function (e) {
+            if (e.target === this) fecharModalSangria();
+        });
+
+        document.getElementById('modalCancelarPedido').addEventListener('click', function (e) {
+            if (e.target === this) fecharModalCancelarPedido();
+        });
+
+        document.getElementById('modalFinalizarPedido').addEventListener('click', function (e) {
+            if (e.target === this) fecharModalFinalizarPedido();
+        });
+    </script>
+
 </body>
+
 </html>

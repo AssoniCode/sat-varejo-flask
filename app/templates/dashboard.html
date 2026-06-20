@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Painel Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f2f5;
+            padding: 25px;
+            min-height: 100vh;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .page-header {
+            border: 3px solid black;
+            background: #fff;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .header-icon i {
+            font-size: 22px;
+            color: #fff;
+        }
+
+        .header-info h1 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #222;
+        }
+
+        .header-info span {
+            font-size: 12px;
+            color: #888;
+            font-weight: 500;
+        }
+
+        .btn-voltar {
+            padding: 10px 18px;
+            background: #fff;
+            border: 2px solid black;
+            color: #222;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-voltar:hover {
+            background: #222;
+            color: #fff;
+        }
+
+        /* ===== FILTROS ===== */
+        .filtros-card {
+            border: 3px solid black;
+            background: #fff;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+        }
+
+        .filtros-titulo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #444;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filtros-titulo i {
+            color: #667eea;
+        }
+
+        .filtros-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: flex-end;
+        }
+
+        .filtro-grupo {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .filtro-grupo label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filtro-grupo input,
+        .filtro-grupo select {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            background: #fafafa;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .filtro-grupo input:focus,
+        .filtro-grupo select:focus {
+            border-color: #667eea;
+            background: #fff;
+        }
+
+        .btn-filtrar {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.15s, box-shadow 0.15s;
+            height: 42px;
+        }
+
+        .btn-filtrar:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-limpar {
+            padding: 10px 16px;
+            background: #fff;
+            color: #888;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            height: 42px;
+        }
+
+        .btn-limpar:hover {
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        /* ===== CARDS DE RESUMO ===== */
+        .resumo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .resumo-card {
+            border: 3px solid black;
+            background: #fff;
+            padding: 22px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s;
+        }
+
+        .resumo-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .resumo-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .resumo-icon.verde {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: #fff;
+        }
+
+        .resumo-icon.azul {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+        }
+
+        .resumo-icon.laranja {
+            background: linear-gradient(135deg, #f39c12, #e17055);
+            color: #fff;
+        }
+
+        .resumo-icon.rosa {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: #fff;
+        }
+
+        .resumo-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .resumo-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .resumo-valor {
+            font-size: 22px;
+            font-weight: 800;
+            color: #222;
+        }
+
+        .resumo-valor.small {
+            font-size: 18px;
+        }
+
+        /* ===== GRID DE GRÁFICOS ===== */
+        .graficos-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .grafico-card {
+            border: 3px solid black;
+            background: #fff;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .grafico-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .grafico-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .grafico-titulo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .grafico-titulo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .grafico-titulo-icon.grad1 {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+        }
+
+        .grafico-titulo-icon.grad2 {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: #fff;
+        }
+
+        .grafico-titulo-icon.grad3 {
+            background: linear-gradient(135deg, #f39c12, #e17055);
+            color: #fff;
+        }
+
+        .grafico-titulo-icon.grad4 {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: #fff;
+        }
+
+        .grafico-titulo-icon.grad5 {
+            background: linear-gradient(135deg, #0984e3, #6c5ce7);
+            color: #fff;
+        }
+
+        .grafico-titulo-icon.grad6 {
+            background: linear-gradient(135deg, #636e72, #2d3436);
+            color: #fff;
+        }
+
+        .grafico-titulo h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .grafico-titulo p {
+            font-size: 11px;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .grafico-body {
+            position: relative;
+            width: 100%;
+            min-height: 280px;
+        }
+
+        .grafico-body canvas {
+            width: 100% !important;
+        }
+
+        /* ===== LOADING ===== */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(4px);
+            transition: opacity 0.3s;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #e0e0e0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            color: #ddd;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h2 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #777;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 1024px) {
+            .resumo-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            .resumo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .graficos-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filtros-form {
+                flex-direction: column;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Carregando dashboard...</div>
+    </div>
+
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="page-header">
+            <div class="header-left">
+                <div class="header-icon">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div class="header-info">
+                    <h1>Dashboard de Vendas</h1>
+                    <span>Análise de desempenho e comparativos</span>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.homeAdmin') }}" class="btn-voltar">
+                <i class="fa-solid fa-arrow-left"></i> Voltar
+            </a>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="filtros-card">
+            <div class="filtros-titulo">
+                <i class="fa-solid fa-sliders"></i>
+                Filtros de Análise
+            </div>
+            <div class="filtros-form" id="filtrosForm">
+                <div class="filtro-grupo">
+                    <label>Data Início</label>
+                    <input type="date" id="filtroDataInicio">
+                </div>
+                <div class="filtro-grupo">
+                    <label>Data Fim</label>
+                    <input type="date" id="filtroDataFim">
+                </div>
+                <div class="filtro-grupo">
+                    <label>Ano</label>
+                    <select id="filtroAno">
+                        <option value="">Todos</option>
+                        {% for a in anos %}
+                        <option value="{{ a }}">{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filtro-grupo">
+                    <label>Mês</label>
+                    <select id="filtroMes">
+                        <option value="">Todos</option>
+                        <option value="1">Janeiro</option>
+                        <option value="2">Fevereiro</option>
+                        <option value="3">Março</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Maio</option>
+                        <option value="6">Junho</option>
+                        <option value="7">Julho</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Setembro</option>
+                        <option value="10">Outubro</option>
+                        <option value="11">Novembro</option>
+                        <option value="12">Dezembro</option>
+                    </select>
+                </div>
+                <div class="filtro-grupo">
+                    <label>Status</label>
+                    <select id="filtroStatus">
+                        <option value="todos">Todos</option>
+                        <option value="confirmado">Confirmados</option>
+                        <option value="finalizado">Finalizados</option>
+                        <option value="cancelado">Cancelados</option>
+                    </select>
+                </div>
+                <div class="filtro-grupo">
+                    <label>Operador</label>
+                    <select id="filtroOperador">
+                        <option value="todos">Todos</option>
+                        {% for op in operadores %}
+                        <option value="{{ op }}">{{ op }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="button" class="btn-filtrar" onclick="carregarDados()">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> Aplicar
+                </button>
+                <button type="button" class="btn-limpar" onclick="limparFiltros()">
+                    <i class="fa-solid fa-rotate-left"></i> Limpar
+                </button>
+            </div>
+        </div>
+
+        <!-- CARDS DE RESUMO -->
+        <div class="resumo-grid">
+            <div class="resumo-card">
+                <div class="resumo-icon verde">
+                    <i class="fa-solid fa-dollar-sign"></i>
+                </div>
+                <div class="resumo-info">
+                    <div class="resumo-label">Total Faturado</div>
+                    <div class="resumo-valor" id="totalFaturado">R$ 0,00</div>
+                </div>
+            </div>
+            <div class="resumo-card">
+                <div class="resumo-icon azul">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <div class="resumo-info">
+                    <div class="resumo-label">Total de Pedidos</div>
+                    <div class="resumo-valor" id="totalPedidos">0</div>
+                </div>
+            </div>
+            <div class="resumo-card">
+                <div class="resumo-icon laranja">
+                    <i class="fa-solid fa-tags"></i>
+                </div>
+                <div class="resumo-info">
+                    <div class="resumo-label">Ticket Médio</div>
+                    <div class="resumo-valor small" id="ticketMedio">R$ 0,00</div>
+                </div>
+            </div>
+            <div class="resumo-card">
+                <div class="resumo-icon rosa">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div class="resumo-info">
+                    <div class="resumo-label">Melhor Dia</div>
+                    <div class="resumo-valor small" id="melhorDia">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GRÁFICOS -->
+        <div class="graficos-grid">
+
+            <!-- 1. Faturamento Mês a Mês -->
+            <div class="grafico-card">
+                <div class="grafico-header">
+                    <div class="grafico-titulo">
+                        <div class="grafico-titulo-icon grad1">
+                            <i class="fa-solid fa-chart-column"></i>
+                        </div>
+                        <div>
+                            <h3>Faturamento por Mês</h3>
+                            <p>Comparação mensal de receita</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="grafico-body">
+                    <canvas id="chartFatMes"></canvas>
+                </div>
+            </div>
+
+            <!-- 2. Quantidade de Pedidos por Mês -->
+            <div class="grafico-card">
+                <div class="grafico-header">
+                    <div class="grafico-titulo">
+                        <div class="grafico-titulo-icon grad2">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <h3>Pedidos por Mês</h3>
+                            <p>Volume de pedidos mensal</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="grafico-body">
+                    <canvas id="chartQtdMes"></canvas>
+                </div>
+            </div>
+
+            <!-- 3. Faturamento por Dia da Semana -->
+            <div class="grafico-card">
+                <div class="grafico-header">
+                    <div class="grafico-titulo">
+                        <div class="grafico-titulo-icon grad3">
+                            <i class="fa-solid fa-calendar-week"></i>
+                        </div>
+                        <div>
+                            <h3>Faturamento por Dia da Semana</h3>
+                            <p>Compare segundas, terças, quartas...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="grafico-body">
+                    <canvas id="chartFatDia"></canvas>
+                </div>
+            </div>
+
+            <!-- 4. Ticket Médio por Dia da Semana -->
+            <div class="grafico-card">
+                <div class="grafico-header">
+                    <div class="grafico-titulo">
+                        <div class="grafico-titulo-icon grad4">
+                            <i class="fa-solid fa-money-bill-trend-up"></i>
+                        </div>
+                        <div>
+                            <h3>Ticket Médio por Dia</h3>
+                            <p>Valor médio por pedido em cada dia</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="grafico-body">
+                    <canvas id="chartTicketDia"></canvas>
+                </div>
+            </div>
+
+            <!-- 5. Produtos Mais Vendidos -->
+            <div class="grafico-card">
+                <div class="grafico-header">
+                    <div class="grafico-titulo">
+                        <div class="grafico-titulo-icon grad5">
+                            <i class="fa-solid fa-ranking-star"></i>
+                        </div>
+                        <div>
+                            <h3>Produtos Mais Vendidos</h3>
+                            <p>Top 10 por quantidade</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="grafico-body">
+                    <canvas id="chartProdutos"></canvas>
+                </div>
+            </div>
+
+            <!-- 6. Vendas por Operador -->
+            <div class="grafico-card">
+                <div class="grafico-header">
+                    <div class="grafico-titulo">
+                        <div class="grafico-titulo-icon grad6">
+                            <i class="fa-solid fa-users-gear"></i>
+                        </div>
+                        <div>
+                            <h3>Faturamento por Operador</h3>
+                            <p>Performance individual</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="grafico-body">
+                    <canvas id="chartOperador"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ==============================
+        // Instâncias dos gráficos
+        // ==============================
+        let charts = {};
+
+        // Paleta de cores
+        const CORES = {
+            gradient1: ['rgba(102, 126, 234, 0.85)', 'rgba(118, 75, 162, 0.85)'],
+            verde: 'rgba(0, 184, 148, 0.85)',
+            azul: 'rgba(102, 126, 234, 0.85)',
+            laranja: 'rgba(243, 156, 18, 0.85)',
+            rosa: 'rgba(253, 121, 168, 0.85)',
+            roxo: 'rgba(108, 92, 231, 0.85)',
+            barras: [
+                'rgba(102, 126, 234, 0.8)',
+                'rgba(0, 184, 148, 0.8)',
+                'rgba(253, 121, 168, 0.8)',
+                'rgba(243, 156, 18, 0.8)',
+                'rgba(108, 92, 231, 0.8)',
+                'rgba(9, 132, 227, 0.8)',
+                'rgba(232, 67, 147, 0.8)',
+                'rgba(0, 206, 201, 0.8)',
+                'rgba(225, 112, 85, 0.8)',
+                'rgba(99, 110, 114, 0.8)'
+            ],
+            diasSemana: [
+                'rgba(102, 126, 234, 0.8)',
+                'rgba(0, 184, 148, 0.8)',
+                'rgba(243, 156, 18, 0.8)',
+                'rgba(253, 121, 168, 0.8)',
+                'rgba(108, 92, 231, 0.8)',
+                'rgba(9, 132, 227, 0.8)',
+                'rgba(232, 67, 147, 0.8)'
+            ]
+        };
+
+        // Defaults globais do Chart.js
+        Chart.defaults.font.family = "'Inter', 'Segoe UI', sans-serif";
+        Chart.defaults.font.weight = 500;
+        Chart.defaults.color = '#888';
+        Chart.defaults.plugins.legend.display = false;
+
+        // ==============================
+        // Formatar moeda
+        // ==============================
+        function formatBRL(v) {
+            return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // ==============================
+        // Criar/Atualizar gráficos
+        // ==============================
+
+        function criarGraficoFatMes(data) {
+            const ctx = document.getElementById('chartFatMes').getContext('2d');
+            if (charts.fatMes) charts.fatMes.destroy();
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(102, 126, 234, 0.9)');
+            gradient.addColorStop(1, 'rgba(118, 75, 162, 0.9)');
+
+            charts.fatMes = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Faturamento',
+                        data: data.valores,
+                        backgroundColor: gradient,
+                        borderRadius: 8,
+                        borderSkipped: false,
+                        barPercentage: 0.7,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => formatBRL(ctx.parsed.y)
+                            },
+                            backgroundColor: 'rgba(34,34,34,0.92)',
+                            titleFont: { weight: 700 },
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: v => 'R$ ' + v.toLocaleString('pt-BR'),
+                                font: { size: 11 }
+                            },
+                            grid: { color: 'rgba(0,0,0,0.04)' }
+                        },
+                        x: {
+                            ticks: { font: { size: 11, weight: 600 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function criarGraficoQtdMes(data) {
+            const ctx = document.getElementById('chartQtdMes').getContext('2d');
+            if (charts.qtdMes) charts.qtdMes.destroy();
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(0, 184, 148, 0.2)');
+            gradient.addColorStop(1, 'rgba(0, 184, 148, 0)');
+
+            charts.qtdMes = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Pedidos',
+                        data: data.valores,
+                        borderColor: CORES.verde,
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: CORES.verde,
+                        pointBorderWidth: 3,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            backgroundColor: 'rgba(34,34,34,0.92)',
+                            titleFont: { weight: 700 },
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { size: 11 }, stepSize: 1 },
+                            grid: { color: 'rgba(0,0,0,0.04)' }
+                        },
+                        x: {
+                            ticks: { font: { size: 11, weight: 600 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function criarGraficoFatDia(data) {
+            const ctx = document.getElementById('chartFatDia').getContext('2d');
+            if (charts.fatDia) charts.fatDia.destroy();
+
+            charts.fatDia = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Faturamento',
+                        data: data.valores,
+                        backgroundColor: CORES.diasSemana,
+                        borderRadius: 8,
+                        borderSkipped: false,
+                        barPercentage: 0.65,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => formatBRL(ctx.parsed.y)
+                            },
+                            backgroundColor: 'rgba(34,34,34,0.92)',
+                            titleFont: { weight: 700 },
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: v => 'R$ ' + v.toLocaleString('pt-BR'),
+                                font: { size: 11 }
+                            },
+                            grid: { color: 'rgba(0,0,0,0.04)' }
+                        },
+                        x: {
+                            ticks: { font: { size: 11, weight: 600 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function criarGraficoTicketDia(data) {
+            const ctx = document.getElementById('chartTicketDia').getContext('2d');
+            if (charts.ticketDia) charts.ticketDia.destroy();
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(253, 121, 168, 0.2)');
+            gradient.addColorStop(1, 'rgba(253, 121, 168, 0)');
+
+            charts.ticketDia = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Ticket Médio',
+                        data: data.valores,
+                        borderColor: CORES.rosa,
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: CORES.rosa,
+                        pointBorderWidth: 3,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => formatBRL(ctx.parsed.y)
+                            },
+                            backgroundColor: 'rgba(34,34,34,0.92)',
+                            titleFont: { weight: 700 },
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: v => 'R$ ' + v.toLocaleString('pt-BR'),
+                                font: { size: 11 }
+                            },
+                            grid: { color: 'rgba(0,0,0,0.04)' }
+                        },
+                        x: {
+                            ticks: { font: { size: 11, weight: 600 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function criarGraficoProdutos(data) {
+            const ctx = document.getElementById('chartProdutos').getContext('2d');
+            if (charts.produtos) charts.produtos.destroy();
+
+            charts.produtos = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: data.valores,
+                        backgroundColor: CORES.barras.slice(0, data.labels.length),
+                        borderRadius: 6,
+                        borderSkipped: false,
+                        barPercentage: 0.7,
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function(ctx) {
+                                    return 'Receita: ' + formatBRL(data.receita[ctx.dataIndex]);
+                                }
+                            },
+                            backgroundColor: 'rgba(34,34,34,0.92)',
+                            titleFont: { weight: 700 },
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { font: { size: 11 }, stepSize: 1 },
+                            grid: { color: 'rgba(0,0,0,0.04)' }
+                        },
+                        y: {
+                            ticks: { font: { size: 11, weight: 600 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function criarGraficoOperador(data) {
+            const ctx = document.getElementById('chartOperador').getContext('2d');
+            if (charts.operador) charts.operador.destroy();
+
+            charts.operador = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        data: data.valores,
+                        backgroundColor: CORES.barras.slice(0, data.labels.length),
+                        borderWidth: 3,
+                        borderColor: '#fff',
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '55%',
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                padding: 16,
+                                usePointStyle: true,
+                                pointStyleWidth: 12,
+                                font: { size: 12, weight: 600 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    return ctx.label + ': ' + formatBRL(ctx.parsed);
+                                }
+                            },
+                            backgroundColor: 'rgba(34,34,34,0.92)',
+                            titleFont: { weight: 700 },
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==============================
+        // Carregar dados da API
+        // ==============================
+        function carregarDados() {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.remove('hidden');
+
+            // Ler filtros
+            const dataIni = document.getElementById('filtroDataInicio').value;
+            const dataFim = document.getElementById('filtroDataFim').value;
+            const ano = document.getElementById('filtroAno').value;
+            const mes = document.getElementById('filtroMes').value;
+            const status = document.getElementById('filtroStatus').value;
+            const operador = document.getElementById('filtroOperador').value;
+
+            // Converter dates de YYYY-MM-DD para DD/MM/YYYY
+            let dataIniFormatted = '';
+            let dataFimFormatted = '';
+            if (dataIni) {
+                const p = dataIni.split('-');
+                dataIniFormatted = `${p[2]}/${p[1]}/${p[0]}`;
+            }
+            if (dataFim) {
+                const p = dataFim.split('-');
+                dataFimFormatted = `${p[2]}/${p[1]}/${p[0]}`;
+            }
+
+            const params = new URLSearchParams();
+            if (dataIniFormatted) params.set('data_inicio', dataIniFormatted);
+            if (dataFimFormatted) params.set('data_fim', dataFimFormatted);
+            if (ano) params.set('ano', ano);
+            if (mes) params.set('mes', mes);
+            if (status !== 'todos') params.set('status', status);
+            if (operador !== 'todos') params.set('operador', operador);
+
+            fetch(`/api/dashboard-data?${params.toString()}`)
+                .then(r => r.json())
+                .then(data => {
+                    // Atualizar resumo
+                    document.getElementById('totalFaturado').textContent = formatBRL(data.resumo.total_faturado);
+                    document.getElementById('totalPedidos').textContent = data.resumo.total_pedidos;
+                    document.getElementById('ticketMedio').textContent = formatBRL(data.resumo.ticket_medio);
+                    document.getElementById('melhorDia').textContent = data.resumo.melhor_dia;
+
+                    // Criar gráficos
+                    criarGraficoFatMes(data.faturamento_mes);
+                    criarGraficoQtdMes(data.quantidade_mes);
+                    criarGraficoFatDia(data.faturamento_dia_semana);
+                    criarGraficoTicketDia(data.ticket_dia_semana);
+                    criarGraficoProdutos(data.top_produtos);
+                    criarGraficoOperador(data.faturamento_operador);
+
+                    // Esconder loading
+                    setTimeout(() => overlay.classList.add('hidden'), 300);
+                })
+                .catch(err => {
+                    console.error('Erro ao carregar dados:', err);
+                    overlay.classList.add('hidden');
+                    alert('Erro ao carregar dados do dashboard.');
+                });
+        }
+
+        function limparFiltros() {
+            document.getElementById('filtroDataInicio').value = '';
+            document.getElementById('filtroDataFim').value = '';
+            document.getElementById('filtroAno').value = '';
+            document.getElementById('filtroMes').value = '';
+            document.getElementById('filtroStatus').value = 'todos';
+            document.getElementById('filtroOperador').value = 'todos';
+            carregarDados();
+        }
+
+        // Carregar ao abrir a página
+        document.addEventListener('DOMContentLoaded', carregarDados);
+    </script>
+
+</body>
+</html>

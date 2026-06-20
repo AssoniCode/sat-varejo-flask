@@ -1,0 +1,7 @@
+CREATE TABLE produto (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome TEXT NOT NULL,
+  descricao TEXT,
+  foto_path TEXT,       
+  valor REAL
+);
